@@ -417,7 +417,10 @@ function filteredAll(samples, width, height, bpp, choices) {
     }
     for (const choice of adaptive) {
       const raw = raws.get(choice);
-      const before = raw.subarray(Math.max(0, at - 32768), at);
+      // The brute trial's dictionary is capped at 8 KiB: zlib re-processes
+      // the whole dictionary on every per-row call, so the 32 KiB window
+      // dominated runtime while adding little ranking fidelity.
+      const before = raw.subarray(Math.max(0, at - 8192), at);
       let type = 0;
       let best = Infinity;
       for (let t = 0; t < 5; t++) {
@@ -759,8 +762,8 @@ class BitWriter {
 
 const HASH_BITS = 15;
 const HASH_SIZE = 1 << HASH_BITS;
-const MAX_CHAIN = 128;
-const NICE_LEN = 64;
+const MAX_CHAIN = 48;
+const NICE_LEN = 32;
 
 function hash3(data, i) {
   return ((data[i] << 10) ^ (data[i + 1] << 5) ^ data[i + 2]) & (HASH_SIZE - 1);
@@ -825,6 +828,9 @@ function findMatches(data, pos, head, prev, out) {
         }
       }
     }
+    // zlib-style good-match reduction: once a decent match is in hand, the
+    // remaining chain rarely pays for itself — quarter the walk budget.
+    if (bestLen >= 16 && chain >= (MAX_CHAIN >> 2)) break;
     cand = prev[cand];
   }
   if (used === 0) return 0;

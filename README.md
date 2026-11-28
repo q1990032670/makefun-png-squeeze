@@ -19,14 +19,14 @@ A lossless PNG recompressor for 1280×720 screenshots. `main.ts` (Node 22, no de
 | --- | --- | --- | --- |
 | i001 | flat | 12,496 | 718 |
 | i002 | rich | 52,273 | 700 |
-| i003 | alpha | 98,268 | 726 |
-| i004 | grey | 101,903 | 719 |
+| i003 | alpha | 98,890 | 722 |
+| i004 | grey | 104,267 | 704 |
 | i005 | flat | 16,552 | 742 |
-| i006 | rich | 160,839 | 755 |
+| i006 | rich | 161,193 | 753 |
 | i007 | alpha | 60,890 | 702 |
 | i008 | grey | 24,900 | 714 |
 
-Practice score **722,057** (house baseline fixed-paeth 1.0.0 scores 420,399 on the same set). Runtime ~43 s for the set of 8, inside the 60 s wall.
+Practice score **719,635** (house baseline fixed-paeth 1.0.0 scores 420,399 on the same set). Runtime ~28 s for the set of 8, inside the 60 s wall — round 2 trades ~2.4k points for a ~1.5× speed margin (shorter match-search chains with a good-match early exit, and an 8 KiB cap on the brute-force filter trial's dictionary) after the round-1 entry timed out on a slower grading machine.
 
 ## Run it
 
